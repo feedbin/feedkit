@@ -256,7 +256,7 @@ class Feedkit::RequestTest < Minitest::Test
     stub_request(:any, with_auto_inflate)
     ::Feedkit::Request.download(with_auto_inflate)
 
-    assert_requested :get, with_auto_inflate, headers: {"Accept-Encoding" => "gzip, deflate"}
+    assert_requested :get, with_auto_inflate, headers: {"Accept-Encoding" => "gzip"}
 
     without_auto_inflate = "http://www.example2.com"
     stub_request(:any, without_auto_inflate)

@@ -98,7 +98,7 @@ module Feedkit
     def headers
       Hash.new.tap do |hash|
         hash[:user_agent]        = @user_agent || "Feedbin"
-        hash[:accept_encoding]   = "gzip, deflate"   if @auto_inflate
+        hash[:accept_encoding]   = "gzip"            if @auto_inflate
         hash[:if_none_match]     = @etag             unless @etag.nil?
         hash[:if_modified_since] = @last_modified    unless @last_modified.nil?
         hash[:authorization]     = basic_auth        unless basic_auth.nil?

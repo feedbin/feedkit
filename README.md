@@ -38,6 +38,14 @@ for those hosts and their redirects.
 For other hosts, `block_ssrf: true` checks resolved addresses before connecting,
 including each redirect, and refuses private destinations.
 
+`FEEDKIT_BLOCKED_HOSTS` is a comma-separated list of domains that are never
+connected to, with or without `block_ssrf`, along with their subdomains:
+`example.com` also blocks `www.example.com`. Requests to them raise
+`Feedkit::BlockedHost`; it and `Feedkit::PrivateNetworkAddress` are both
+`Feedkit::RefusedHost`. `Feedkit::PrivateAddressCheck::Socket` checks the list
+too, so any HTTP client using that socket honors it. Curl follows redirects
+itself, so a curl host that redirects to a blocked domain is not refused.
+
 `verify_ssl: true` verifies TLS certificates and hostnames. The default remains
 `false` for compatibility with existing feed crawlers.
 

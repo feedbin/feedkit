@@ -5,6 +5,7 @@ require "resolv"
 require "socket"
 require "http"
 require_relative "errors"
+require_relative "blocked_hosts"
 
 # Ported from Mastodon's PrivateAddressCheck.
 module Feedkit
@@ -64,6 +65,9 @@ module Feedkit
 
           connect_timeout ||= CONNECT_TIMEOUT
           resolv_timeout ||= RESOLV_TIMEOUT
+
+          # Before resolving, so a blocked host is not even looked up.
+          BlockedHosts.check!(host)
 
           # Every candidate is checked before anything is opened. Checking as we
           # go would let a connection error from a later address overwrite the

@@ -4,6 +4,7 @@ require "digest"
 require "base64"
 require "http"
 require_relative "errors"
+require_relative "blocked_hosts"
 
 module Feedkit
   class Request
@@ -51,6 +52,8 @@ module Feedkit
     # The operator-managed curl allowlist takes precedence over HTTP client
     # options, including block_ssrf. These hosts explicitly opt into curl.
     def download
+      BlockedHosts.check!(host)
+
       if curl_host?
         return Curl.download(@parsed_url.url)
       end
@@ -113,6 +116,8 @@ module Feedkit
 
     def on_redirect
       proc do |from, to|
+        # Before the hop is requested: without block_ssrf the socket does not check.
+        BlockedHosts.check!(to.uri.host)
         @redirects.push Redirect.new(status: from.status.code, from: from.uri.to_s, to: to.uri.to_s)
       end
     end

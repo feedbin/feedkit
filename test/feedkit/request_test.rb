@@ -325,6 +325,43 @@ class Feedkit::RequestTest < Minitest::Test
     end
   end
 
+  def test_should_refuse_a_blocked_host_without_requesting_it
+    url = "http://www.example.com/"
+    stub_request(:get, url)
+    mock_env("FEEDKIT_BLOCKED_HOSTS" => "example.com") do
+      assert_raises Feedkit::BlockedHost do
+        Feedkit::Request.download(url)
+      end
+    end
+    assert_not_requested :get, url
+  end
+
+  def test_should_refuse_a_redirect_to_a_blocked_host
+    stub_request(:get, "http://www.example.com/").to_return(status: 301, headers: {"Location" => "http://feeds.blocked.test/"})
+    stub_request(:get, "http://feeds.blocked.test/")
+    mock_env("FEEDKIT_BLOCKED_HOSTS" => "blocked.test") do
+      assert_raises Feedkit::BlockedHost do
+        Feedkit::Request.download("http://www.example.com/")
+      end
+    end
+    assert_not_requested :get, "http://feeds.blocked.test/"
+  end
+
+  def test_should_refuse_a_blocked_host_before_curl
+    mock_env("FEEDKIT_CURL_HOSTS" => "www.example.com", "FEEDKIT_BLOCKED_HOSTS" => "example.com") do
+      Feedkit::Curl.stub(:download, ->(*) { flunk "a blocked host went to curl" }) do
+        assert_raises Feedkit::BlockedHost do
+          Feedkit::Request.download("http://www.example.com/atom.xml")
+        end
+      end
+    end
+  end
+
+  def test_blocked_and_private_hosts_are_both_refused_hosts
+    assert_operator Feedkit::BlockedHost, :<, Feedkit::RefusedHost
+    assert_operator Feedkit::PrivateNetworkAddress, :<, Feedkit::RefusedHost
+  end
+
   def test_should_apply_custom_timeouts_without_changing_other_requests
     request = Feedkit::Request.new("https://www.example.com/", timeout: {connect: 2, write: 3, read: 4})
     options = request.client.default_options.timeout_options

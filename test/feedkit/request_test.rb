@@ -489,4 +489,15 @@ class Feedkit::RequestTest < Minitest::Test
 
     assert_instance_of Feedkit::Parser::XMLFeed, response.parse
   end
+
+  def test_should_raise_connection_error_on_an_unreadable_header
+    response = "HTTP/1.1 200 OK\r\nUndefined subroutine &main: x\r\nContent-Length: 2\r\nConnection: close\r\n\r\nhi"
+    real_requests do
+      local_server(response) do |port|
+        assert_raises Feedkit::ConnectionError do
+          ::Feedkit::Request.download("http://127.0.0.1:#{port}/")
+        end
+      end
+    end
+  end
 end

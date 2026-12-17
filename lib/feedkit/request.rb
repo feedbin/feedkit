@@ -160,7 +160,10 @@ module Feedkit
       case exception
       when HTTP::RequestError, Addressable::URI::InvalidURIError, URI::InvalidURIError
         raise InvalidUrl, exception.message
-      when HTTP::ConnectionError
+      # A header line the parser can't read, such as a server printing its own
+      # error text into the headers, is a bad answer like any other the
+      # connection gives. http already files ResponseHeaderError there.
+      when HTTP::ConnectionError, HTTP::HeaderError
         raise ConnectionError, exception.message
       when HTTP::TimeoutError
         raise TimeoutError, exception.message

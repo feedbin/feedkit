@@ -32,4 +32,10 @@ class FeedkitTest < Minitest::Test
     assert_equal([{"name"=>"Brent Simmons"}, {"name"=>"Chris Parrish"}], parsed.entries.last.to_entry.dig(:data, :json_feed, :authors))
     assert_equal(["one two", "three"], parsed.entries.last.to_entry.dig(:categories))
   end
+
+  def test_bytes_that_are_not_the_stated_encoding_are_not_a_feed
+    assert_raises ::Feedkit::NotFeed do
+      ::Feedkit::Parser.parse!("\xFF\xFF\xFF".b, url: "http://www.example.com/feed", encoding: "Shift_JIS")
+    end
+  end
 end

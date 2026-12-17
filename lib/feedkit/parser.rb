@@ -13,9 +13,14 @@ module Feedkit
         detected = DetectEncoding.detect(body)
         encoding = detected.encoding if detected.confident?
         if encoding
-          xml = Nokogiri::XML.parse(body, nil, encoding.to_s).to_xml(encoding: "utf-8")
-          feed = Parser::XMLFeed.new(xml, url)
-          result = feed if feed.valid?
+          begin
+            xml = Nokogiri::XML.parse(body, nil, encoding.to_s).to_xml(encoding: "utf-8")
+            feed = Parser::XMLFeed.new(xml, url)
+            result = feed if feed.valid?
+          rescue Nokogiri::XML::SyntaxError
+            # Bytes that aren't the detected encoding leave libxml2 with an
+            # empty document, which it raises on. The body may still be JSON.
+          end
         end
       end
 

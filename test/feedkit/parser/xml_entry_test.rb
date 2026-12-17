@@ -111,4 +111,11 @@ class Feedkit::Parser::XMLEntryTest < Minitest::Test
     assert_equal("77f0b30bce0b2dbdf3841e9564509fa1", parsed_entry.to_entry[:fingerprint])
     assert_equal("b28e137e3cebb985cf0dca2370d6ab90", parsed_entry.guid)
   end
+
+  def test_content_with_bytes_that_are_not_utf_8
+    content = "caf\xE9 \xFF".dup.force_encoding("UTF-8")
+    entry = OpenStruct.new(entry_id: "http://example.com/post", content: content)
+    parsed_entry = ::Feedkit::Parser::XMLEntry.new(entry, "http://example.com")
+    assert_equal(content, parsed_entry.content)
+  end
 end

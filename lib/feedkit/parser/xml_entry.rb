@@ -35,8 +35,11 @@ module Feedkit
         end
       end
 
+      # strip raises on bytes that aren't valid in the string's encoding; scrub
+      # only decides presence here, the content itself is passed on as is.
       def entry_has?(attribute)
-        @entry.try(attribute) && @entry.try(attribute).strip != ""
+        value = @entry.try(attribute)
+        value.respond_to?(:scrub) && value.scrub.strip != ""
       end
 
       def data
